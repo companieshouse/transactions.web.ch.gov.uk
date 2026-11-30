@@ -43,11 +43,12 @@ public class PresenterApiServiceImpl implements PresenterApiService {
                     .execute()
                     .getData();
 
-            if (presenterTypes == null || presenterTypes.getTypes() == null) {
+            List<String> types = presenterTypes == null ? null : presenterTypes.getTypes();
+            if (types == null) {
                 throw new ServiceException("No presenter types returned for form type " + formType);
             }
 
-            return presenterTypes.getTypes().stream()
+            return types.stream()
                     .map(type -> new PresenterType(type, DESCRIPTIONS.getOrDefault(type, type)))
                     .toList();
 

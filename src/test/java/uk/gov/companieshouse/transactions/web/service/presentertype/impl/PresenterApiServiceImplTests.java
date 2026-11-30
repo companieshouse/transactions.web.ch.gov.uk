@@ -88,6 +88,15 @@ class PresenterApiServiceImplTests {
     }
 
     @Test
+    @DisplayName("A ServiceException is thrown when the API returns a null list of types")
+    void getPresenterTypesNullTypes() throws Exception {
+        when(presenterTypesGet.execute()).thenReturn(apiResponse);
+        when(apiResponse.getData()).thenReturn(new PresenterTypes(null));
+
+        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE));
+    }
+
+    @Test
     @DisplayName("A ServiceException is thrown when the API call fails")
     void getPresenterTypesApiError() throws Exception {
         when(presenterTypesGet.execute()).thenThrow(ApiErrorResponseException.class);
