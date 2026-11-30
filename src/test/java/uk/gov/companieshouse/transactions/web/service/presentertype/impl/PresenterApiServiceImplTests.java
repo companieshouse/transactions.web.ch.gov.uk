@@ -24,7 +24,7 @@ import uk.gov.companieshouse.transactions.web.exception.ServiceException;
 import uk.gov.companieshouse.transactions.web.model.presentertype.PresenterType;
 
 @ExtendWith(MockitoExtension.class)
-class PresenterTypesServiceImplTests {
+class PresenterApiServiceImplTests {
 
     private static final String USER_ID = "1234";
     private static final String FORM_TYPE = "AD01";
@@ -45,7 +45,7 @@ class PresenterTypesServiceImplTests {
     private ApiResponse<PresenterTypes> apiResponse;
 
     @InjectMocks
-    private PresenterTypesServiceImpl service;
+    private PresenterApiServiceImpl service;
 
     @BeforeEach
     void setUp() {

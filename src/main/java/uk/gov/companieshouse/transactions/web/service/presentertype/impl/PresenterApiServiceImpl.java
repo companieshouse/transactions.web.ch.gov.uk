@@ -9,10 +9,10 @@ import uk.gov.companieshouse.api.presenters.model.PresenterTypes;
 import uk.gov.companieshouse.transactions.web.api.ApiClientService;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
 import uk.gov.companieshouse.transactions.web.model.presentertype.PresenterType;
-import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterTypesService;
+import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterApiService;
 
 @Service
-public class PresenterTypesServiceImpl implements PresenterTypesService {
+public class PresenterApiServiceImpl implements PresenterApiService {
 
     // The API returns ids only, so the text shown to the user is looked up here
     private static final Map<String, String> DESCRIPTIONS = Map.of(
@@ -26,7 +26,7 @@ public class PresenterTypesServiceImpl implements PresenterTypesService {
 
     private final ApiClientService apiClientService;
 
-    public PresenterTypesServiceImpl(ApiClientService apiClientService) {
+    public PresenterApiServiceImpl(ApiClientService apiClientService) {
         this.apiClientService = apiClientService;
     }
 

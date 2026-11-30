@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
 import uk.gov.companieshouse.transactions.web.model.presentertype.PresenterType;
 import uk.gov.companieshouse.transactions.web.model.whatisyourrole.WhatIsYourRole;
-import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterTypesService;
+import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterApiService;
 import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 
@@ -49,7 +49,7 @@ class WhatIsYourRoleControllerTests {
     private MockMvc mockMvc;
 
     @Mock
-    private PresenterTypesService presenterTypesService;
+    private PresenterApiService presenterApiService;
 
     @Mock
     private SessionService sessionService;
@@ -72,7 +72,7 @@ class WhatIsYourRoleControllerTests {
         givenValidToken();
         givenSessionUserId(USER_ID);
         List<PresenterType> presenterTypes = List.of(new PresenterType(ROLE, "Description"));
-        when(presenterTypesService.getPresenterTypes(USER_ID, FORM_TYPE)).thenReturn(presenterTypes);
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE)).thenReturn(presenterTypes);
 
         MvcResult result = mockMvc.perform(get(WHAT_IS_YOUR_ROLE_PATH, TRANSACTION_ID).param("token", TOKEN))
                 .andExpect(status().isOk())
@@ -98,7 +98,7 @@ class WhatIsYourRoleControllerTests {
 
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(presenterTypesService.getPresenterTypes(USER_ID, FORM_TYPE))
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE))
                 .thenThrow(new ServiceException("error"));
 
         mockMvc.perform(get(WHAT_IS_YOUR_ROLE_PATH, TRANSACTION_ID).param("token", TOKEN))
@@ -122,7 +122,7 @@ class WhatIsYourRoleControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
 
-        verifyNoInteractions(presenterTypesService);
+        verifyNoInteractions(presenterApiService);
     }
 
     @Test
@@ -136,7 +136,7 @@ class WhatIsYourRoleControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
 
-        verifyNoInteractions(presenterTypesService);
+        verifyNoInteractions(presenterApiService);
     }
 
     @Test
@@ -172,7 +172,7 @@ class WhatIsYourRoleControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
 
-        verifyNoInteractions(presenterTypesService);
+        verifyNoInteractions(presenterApiService);
     }
 
     @Test
@@ -186,7 +186,7 @@ class WhatIsYourRoleControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
 
-        verifyNoInteractions(presenterTypesService);
+        verifyNoInteractions(presenterApiService);
     }
 
     @Test
@@ -235,7 +235,7 @@ class WhatIsYourRoleControllerTests {
 
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(presenterTypesService.getPresenterTypes(USER_ID, FORM_TYPE))
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE))
                 .thenThrow(new ServiceException("error"));
 
         mockMvc.perform(post(WHAT_IS_YOUR_ROLE_PATH, TRANSACTION_ID).param("token", TOKEN).param("role", ROLE))
@@ -253,7 +253,7 @@ class WhatIsYourRoleControllerTests {
     }
 
     private void givenPresenterTypes() throws ServiceException {
-        when(presenterTypesService.getPresenterTypes(USER_ID, FORM_TYPE))
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE))
                 .thenReturn(List.of(new PresenterType(ROLE, "Description")));
     }
 

@@ -25,7 +25,7 @@ import uk.gov.companieshouse.transactions.web.exception.ServiceException;
 import uk.gov.companieshouse.transactions.web.model.presentertype.PresenterType;
 import uk.gov.companieshouse.transactions.web.model.whatisyourrole.Role;
 import uk.gov.companieshouse.transactions.web.model.whatisyourrole.WhatIsYourRole;
-import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterTypesService;
+import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterApiService;
 import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 
@@ -47,15 +47,15 @@ public class WhatIsYourRoleController {
 
     private static final String TRANSACTION_ID_PLACEHOLDER = "{transactionId}";
 
-    private final PresenterTypesService presenterTypesService;
+    private final PresenterApiService presenterApiService;
 
     private final SessionService sessionService;
 
     private final TokenService tokenService;
 
-    public WhatIsYourRoleController(PresenterTypesService presenterTypesService,
+    public WhatIsYourRoleController(PresenterApiService presenterApiService,
             SessionService sessionService, TokenService tokenService) {
-        this.presenterTypesService = presenterTypesService;
+        this.presenterApiService = presenterApiService;
         this.sessionService = sessionService;
         this.tokenService = tokenService;
     }
@@ -90,7 +90,7 @@ public class WhatIsYourRoleController {
                 dataMap.getLogMap());
 
         try {
-            List<PresenterType> presenterTypes = presenterTypesService.getPresenterTypes(chsUserId, formType);
+            List<PresenterType> presenterTypes = presenterApiService.getPresenterTypes(chsUserId, formType);
 
             LOG.infoContext(xRequestId, "Retrieved presenter types " + presenterTypes.stream()
                     .map(PresenterType::getId).toList() + " for form type " + formType, dataMap.getLogMap());
@@ -136,7 +136,7 @@ public class WhatIsYourRoleController {
 
         try {
             List<PresenterType> presenterTypes =
-                    presenterTypesService.getPresenterTypes(chsUserId, TokenService.getStringClaim(claims, FORM_TYPE));
+                    presenterApiService.getPresenterTypes(chsUserId, TokenService.getStringClaim(claims, FORM_TYPE));
 
             if (isBlank(role) || presenterTypes.stream().noneMatch(type -> role.equals(type.getId()))) {
                 LOG.errorContext(xRequestId, "What is your role submission received with an invalid role", null,

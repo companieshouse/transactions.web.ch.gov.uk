@@ -4,7 +4,7 @@ import java.util.List;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
 import uk.gov.companieshouse.transactions.web.model.presentertype.PresenterType;
 
-public interface PresenterTypesService {
+public interface PresenterApiService {
 
     /**
      * Retrieves the presenter types available to a user for a form type
