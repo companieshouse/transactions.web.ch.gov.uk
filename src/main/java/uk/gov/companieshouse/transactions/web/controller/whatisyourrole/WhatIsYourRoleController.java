@@ -5,7 +5,7 @@ import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstant
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.WHAT_IS_YOUR_ROLE_PATH;
 
 import com.nimbusds.jwt.JWTClaimsSet;
-import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,15 +17,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.view.UrlBasedViewResolver;
 import org.springframework.web.util.UriComponentsBuilder;
+import uk.gov.companieshouse.api.presenters.model.PresenterTypes;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 import uk.gov.companieshouse.logging.util.DataMap;
 import uk.gov.companieshouse.transactions.web.TransactionsWebApplication;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
-import uk.gov.companieshouse.transactions.web.model.presentertype.PresenterType;
 import uk.gov.companieshouse.transactions.web.model.whatisyourrole.Role;
 import uk.gov.companieshouse.transactions.web.model.whatisyourrole.WhatIsYourRole;
-import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterTypesService;
+import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterApiService;
 import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 
@@ -39,6 +39,16 @@ public class WhatIsYourRoleController {
 
     private static final String TEMPLATE_NAME = "whatIsYourRole";
 
+    // The API returns ids only, so the text shown to the user is looked up here
+    private static final Map<String, String> DESCRIPTIONS = Map.of(
+            "officer-employee", "Officer employee",
+            "corporate-officer-employee", "Corporate officer employee",
+            "judicial-factor", "A judicial factor",
+            "official-receiver", "Official receiver",
+            "individual-filing-for-self", "Individual filing for yourself",
+            "individual-filing-for-someone-else", "Individual filing for someone else",
+            "ascp", "ASCP sole trader");
+
     private static final String WHAT_IS_YOUR_ROLE_ATTRIBUTE = "whatIsYourRole";
 
     private static final String TOKEN_PARAM = "token";
@@ -47,15 +57,15 @@ public class WhatIsYourRoleController {
 
     private static final String TRANSACTION_ID_PLACEHOLDER = "{transactionId}";
 
-    private final PresenterTypesService presenterTypesService;
+    private final PresenterApiService presenterApiService;
 
     private final SessionService sessionService;
 
     private final TokenService tokenService;
 
-    public WhatIsYourRoleController(PresenterTypesService presenterTypesService,
+    public WhatIsYourRoleController(PresenterApiService presenterApiService,
             SessionService sessionService, TokenService tokenService) {
-        this.presenterTypesService = presenterTypesService;
+        this.presenterApiService = presenterApiService;
         this.sessionService = sessionService;
         this.tokenService = tokenService;
     }
@@ -90,7 +100,10 @@ public class WhatIsYourRoleController {
                 dataMap.getLogMap());
 
         try {
-            List<PresenterType> presenterTypes = presenterTypesService.getPresenterTypes(chsUserId, formType);
+            PresenterTypes presenterTypes = presenterApiService.getPresenterTypes(chsUserId, formType, xRequestId);
+
+            LOG.infoContext(xRequestId, "Retrieved presenter types " + presenterTypes.getTypes()
+                    + " for form type " + formType, dataMap.getLogMap());
 
             model.addAttribute(WHAT_IS_YOUR_ROLE_ATTRIBUTE, toWhatIsYourRole(presenterTypes));
             model.addAttribute(TOKEN_PARAM, token);
@@ -132,10 +145,10 @@ public class WhatIsYourRoleController {
         DataMap dataMap = new DataMap.Builder().chsUserId(chsUserId).transactionId(transactionId).build();
 
         try {
-            List<PresenterType> presenterTypes =
-                    presenterTypesService.getPresenterTypes(chsUserId, TokenService.getStringClaim(claims, FORM_TYPE));
+            PresenterTypes presenterTypes = presenterApiService.getPresenterTypes(chsUserId,
+                    TokenService.getStringClaim(claims, FORM_TYPE), xRequestId);
 
-            if (isBlank(role) || presenterTypes.stream().noneMatch(type -> role.equals(type.getId()))) {
+            if (isBlank(role) || !presenterTypes.getTypes().contains(role)) {
                 LOG.errorContext(xRequestId, "What is your role submission received with an invalid role", null,
                         dataMap.getLogMap());
                 return ERROR_PAGE;
@@ -165,10 +178,10 @@ public class WhatIsYourRoleController {
         }
     }
 
-    private WhatIsYourRole toWhatIsYourRole(List<PresenterType> presenterTypes) {
+    private WhatIsYourRole toWhatIsYourRole(PresenterTypes presenterTypes) {
         WhatIsYourRole result = new WhatIsYourRole();
-        result.setRoles(presenterTypes.stream()
-                .map(type -> new Role(type.getId(), type.getDescription()))
+        result.setRoles(presenterTypes.getTypes().stream()
+                .map(type -> new Role(type, DESCRIPTIONS.getOrDefault(type, type)))
                 .toList());
         return result;
     }
