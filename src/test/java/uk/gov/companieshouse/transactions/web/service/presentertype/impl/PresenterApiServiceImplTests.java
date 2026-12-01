@@ -1,6 +1,6 @@
 package uk.gov.companieshouse.transactions.web.service.presentertype.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
@@ -21,7 +21,6 @@ import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.presenters.model.PresenterTypes;
 import uk.gov.companieshouse.transactions.web.api.ApiClientService;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
-import uk.gov.companieshouse.transactions.web.model.presentertype.PresenterType;
 
 @ExtendWith(MockitoExtension.class)
 class PresenterApiServiceImplTests {
@@ -56,27 +55,13 @@ class PresenterApiServiceImplTests {
     }
 
     @Test
-    @DisplayName("Presenter types from the API are returned with their descriptions")
+    @DisplayName("Presenter types from the API are returned")
     void getPresenterTypes() throws Exception {
+        PresenterTypes presenterTypes = new PresenterTypes(List.of("officer-employee", "ascp"));
         when(presenterTypesGet.execute()).thenReturn(apiResponse);
-        when(apiResponse.getData()).thenReturn(new PresenterTypes(List.of("officer-employee", "ascp")));
+        when(apiResponse.getData()).thenReturn(presenterTypes);
 
-        List<PresenterType> result = service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID);
-
-        assertEquals(List.of("officer-employee", "ascp"), result.stream().map(PresenterType::getId).toList());
-        assertEquals(List.of("Officer employee", "ASCP sole trader"),
-                result.stream().map(PresenterType::getDescription).toList());
-    }
-
-    @Test
-    @DisplayName("An unknown presenter type uses its id as the description")
-    void getPresenterTypesUnknownType() throws Exception {
-        when(presenterTypesGet.execute()).thenReturn(apiResponse);
-        when(apiResponse.getData()).thenReturn(new PresenterTypes(List.of("new-type")));
-
-        List<PresenterType> result = service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID);
-
-        assertEquals("new-type", result.get(0).getDescription());
+        assertSame(presenterTypes, service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
 
     @Test
