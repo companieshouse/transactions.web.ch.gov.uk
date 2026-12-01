@@ -90,7 +90,7 @@ public class WhatIsYourRoleController {
                 dataMap.getLogMap());
 
         try {
-            List<PresenterType> presenterTypes = presenterApiService.getPresenterTypes(chsUserId, formType);
+            List<PresenterType> presenterTypes = presenterApiService.getPresenterTypes(chsUserId, formType, xRequestId);
 
             LOG.infoContext(xRequestId, "Retrieved presenter types " + presenterTypes.stream()
                     .map(PresenterType::getId).toList() + " for form type " + formType, dataMap.getLogMap());
@@ -135,8 +135,8 @@ public class WhatIsYourRoleController {
         DataMap dataMap = new DataMap.Builder().chsUserId(chsUserId).transactionId(transactionId).build();
 
         try {
-            List<PresenterType> presenterTypes =
-                    presenterApiService.getPresenterTypes(chsUserId, TokenService.getStringClaim(claims, FORM_TYPE));
+            List<PresenterType> presenterTypes = presenterApiService.getPresenterTypes(chsUserId,
+                    TokenService.getStringClaim(claims, FORM_TYPE), xRequestId);
 
             if (isBlank(role) || presenterTypes.stream().noneMatch(type -> role.equals(type.getId()))) {
                 LOG.errorContext(xRequestId, "What is your role submission received with an invalid role", null,

@@ -28,6 +28,7 @@ class PresenterApiServiceImplTests {
 
     private static final String USER_ID = "1234";
     private static final String FORM_TYPE = "AD01";
+    private static final String X_REQUEST_ID = "req-1";
 
     @Mock
     private ApiClientService apiClientService;
@@ -60,7 +61,7 @@ class PresenterApiServiceImplTests {
         when(presenterTypesGet.execute()).thenReturn(apiResponse);
         when(apiResponse.getData()).thenReturn(new PresenterTypes(List.of("officer-employee", "ascp")));
 
-        List<PresenterType> result = service.getPresenterTypes(USER_ID, FORM_TYPE);
+        List<PresenterType> result = service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID);
 
         assertEquals(List.of("officer-employee", "ascp"), result.stream().map(PresenterType::getId).toList());
         assertEquals(List.of("Officer employee", "ASCP sole trader"),
@@ -73,7 +74,7 @@ class PresenterApiServiceImplTests {
         when(presenterTypesGet.execute()).thenReturn(apiResponse);
         when(apiResponse.getData()).thenReturn(new PresenterTypes(List.of("new-type")));
 
-        List<PresenterType> result = service.getPresenterTypes(USER_ID, FORM_TYPE);
+        List<PresenterType> result = service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID);
 
         assertEquals("new-type", result.get(0).getDescription());
     }
@@ -84,7 +85,7 @@ class PresenterApiServiceImplTests {
         when(presenterTypesGet.execute()).thenReturn(apiResponse);
         when(apiResponse.getData()).thenReturn(null);
 
-        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE));
+        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
 
     @Test
@@ -93,7 +94,7 @@ class PresenterApiServiceImplTests {
         when(presenterTypesGet.execute()).thenReturn(apiResponse);
         when(apiResponse.getData()).thenReturn(new PresenterTypes(null));
 
-        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE));
+        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
 
     @Test
@@ -101,7 +102,7 @@ class PresenterApiServiceImplTests {
     void getPresenterTypesApiError() throws Exception {
         when(presenterTypesGet.execute()).thenThrow(ApiErrorResponseException.class);
 
-        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE));
+        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
 
     @Test
@@ -109,6 +110,6 @@ class PresenterApiServiceImplTests {
     void getPresenterTypesInvalidUri() throws Exception {
         when(presenterTypesGet.execute()).thenThrow(URIValidationException.class);
 
-        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE));
+        assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
 }

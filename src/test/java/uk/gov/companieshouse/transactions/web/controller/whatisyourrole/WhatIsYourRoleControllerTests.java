@@ -72,7 +72,7 @@ class WhatIsYourRoleControllerTests {
         givenValidToken();
         givenSessionUserId(USER_ID);
         List<PresenterType> presenterTypes = List.of(new PresenterType(ROLE, "Description"));
-        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE)).thenReturn(presenterTypes);
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE, null)).thenReturn(presenterTypes);
 
         MvcResult result = mockMvc.perform(get(WHAT_IS_YOUR_ROLE_PATH, TRANSACTION_ID).param("token", TOKEN))
                 .andExpect(status().isOk())
@@ -98,7 +98,7 @@ class WhatIsYourRoleControllerTests {
 
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE))
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE, null))
                 .thenThrow(new ServiceException("error"));
 
         mockMvc.perform(get(WHAT_IS_YOUR_ROLE_PATH, TRANSACTION_ID).param("token", TOKEN))
@@ -235,7 +235,7 @@ class WhatIsYourRoleControllerTests {
 
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE))
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE, null))
                 .thenThrow(new ServiceException("error"));
 
         mockMvc.perform(post(WHAT_IS_YOUR_ROLE_PATH, TRANSACTION_ID).param("token", TOKEN).param("role", ROLE))
@@ -253,7 +253,7 @@ class WhatIsYourRoleControllerTests {
     }
 
     private void givenPresenterTypes() throws ServiceException {
-        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE))
+        when(presenterApiService.getPresenterTypes(USER_ID, FORM_TYPE, null))
                 .thenReturn(List.of(new PresenterType(ROLE, "Description")));
     }
 
