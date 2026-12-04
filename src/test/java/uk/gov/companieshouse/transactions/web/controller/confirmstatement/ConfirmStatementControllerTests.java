@@ -1,5 +1,6 @@
 package uk.gov.companieshouse.transactions.web.controller.confirmstatement;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -118,7 +120,9 @@ class ConfirmStatementControllerTests {
                 .andExpect(view().name("redirect:return-url?lang=en&token=transactions-web.token"));
 
         verify(transactionsService).updateTransaction(eq(TRANSACTION_ID), any(Transaction.class));
-        verify(transactionsService).patchTransaction(eq(TRANSACTION_ID), any(TransactionWithProtectedData.class));
+        ArgumentCaptor<TransactionWithProtectedData> patch = ArgumentCaptor.forClass(TransactionWithProtectedData.class);
+        verify(transactionsService).patchTransaction(eq(TRANSACTION_ID), patch.capture());
+        assertEquals(FORM_TYPE, patch.getValue().getFormType());
     }
 
     @Test
