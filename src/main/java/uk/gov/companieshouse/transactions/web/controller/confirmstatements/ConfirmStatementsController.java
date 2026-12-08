@@ -144,12 +144,16 @@ public class ConfirmStatementsController {
         }
 
         try {
+            String[] presenterStatements = confirmStatementsService.getConfirmStatements(chsUserId).stream()
+                    .map(Statement::getId)
+                    .toArray(String[]::new);
+
             Transaction transaction = new Transaction();
-            transaction.setPresenterStatements(new String[] {"verified-statement"});
+            transaction.setPresenterStatements(presenterStatements);
             transactionsService.updateTransaction(transactionId, transaction);
 
             ProtectedData protectedData = new ProtectedData();
-            protectedData.setFormType("ACSP01");
+            protectedData.setFormType("ACSP01-Sole");
             TransactionWithProtectedData patchTransaction = new TransactionWithProtectedData();
             patchTransaction.setProtectedData(protectedData);
             transactionsService.patchTransaction(transactionId, patchTransaction);
