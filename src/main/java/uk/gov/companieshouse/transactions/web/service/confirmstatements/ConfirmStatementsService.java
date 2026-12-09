@@ -6,5 +6,5 @@ import uk.gov.companieshouse.transactions.web.exception.ServiceException;
 import uk.gov.companieshouse.transactions.web.model.statement.Statement;
 
 public interface ConfirmStatementsService {
-    List<Statement> getConfirmStatements(String chsUserID) throws ServiceException;
+    List<Statement> getConfirmStatements(String formType, String presenterType) throws ServiceException;
 }

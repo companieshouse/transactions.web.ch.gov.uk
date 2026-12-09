@@ -46,6 +46,8 @@ class ConfirmStatementControllerTests {
 
     private static final String FORM_TYPE = "AA01";
 
+    private static final String ROLE = "id";
+
     private static final String TRANSACTION_ID = "123456-654321-123456";
 
     private static final String TOKEN = "transactions-web.token";
@@ -76,7 +78,7 @@ class ConfirmStatementControllerTests {
     @DisplayName("GET returns the page with a list of statements from the last page")
     void getConfirmStatement() throws Exception {
         List<Statement> mockedStatements = List.of(new Statement("id", "statementText"));
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(mockedStatements);
+        when(confirmStatementsService.getConfirmStatements(FORM_TYPE, ROLE)).thenReturn(mockedStatements);
         givenValidToken();
         givenSessionUserId(USER_ID);
 
@@ -96,7 +98,7 @@ class ConfirmStatementControllerTests {
     @DisplayName("GET displays the confirmation page even if selected statements are sent")
     void getConfirmStatementWithSelectedStatements() throws Exception {
         List<Statement> mockedStatements = List.of(new Statement("id", "statementText"));
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(mockedStatements);
+        when(confirmStatementsService.getConfirmStatements(FORM_TYPE, ROLE)).thenReturn(mockedStatements);
         givenValidToken();
         givenSessionUserId(USER_ID);
 
@@ -192,7 +194,8 @@ class ConfirmStatementControllerTests {
     void getConfirmStatementError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenThrow(new ServiceException("some error"));
+        when(confirmStatementsService.getConfirmStatements(FORM_TYPE,
+                ROLE)).thenThrow(new ServiceException("some error"));
         mockMvc.perform(get(
                 CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN))
                 .andExpect(status().isOk())
