@@ -23,6 +23,7 @@ import uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims;
 
 import java.util.List;
 
+import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.LANG;
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.RETURN_URL;
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.CONFIRM_STATEMENTS_PATH;
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.VOLUNTARY_GUIDANCE_PATH;
@@ -103,13 +104,6 @@ public class VoluntaryGuidanceController {
             @RequestParam(value = "volunteered", required = false) boolean volunteered,
             HttpServletRequest request) {
 
-        JWTClaimsSet claims = tokenService.verifyTransactionsWebToken(jwToken, transactionId);
-
-        if (claims == null) {
-            LOGGER.errorContext(xRequestId, "Voluntary guidance submission received with an invalid token", null, null);
-            return ERROR_PAGE;
-        }
-
         String chsUserId = sessionService.getUserId();
         if (chsUserId == null || chsUserId.isBlank() || transactionId == null || transactionId.isBlank()) {
             LOGGER.errorContext(xRequestId,
@@ -118,10 +112,21 @@ public class VoluntaryGuidanceController {
             return ERROR_PAGE;
         }
 
+        JWTClaimsSet claims = tokenService.verifyTransactionsWebToken(jwToken, transactionId);
+
+        if (claims == null) {
+            LOGGER.errorContext(xRequestId, "Voluntary guidance submission received with an invalid token", null, null);
+            return ERROR_PAGE;
+        }
+
         if (volunteered) {
             return CONFIRM_STATEMENTS_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId);
         } else {
-            return "";
+            String redirectUrl = TokenService.getStringClaim(claims, RETURN_URL);
+            String lang = TokenService.getStringClaim(claims, LANG);
+            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + redirectUrl +
+                    "?lang=" + lang +
+                    "&token=" + jwToken;
         }
     }
 
