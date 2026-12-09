@@ -21,8 +21,8 @@ import org.springframework.web.servlet.view.UrlBasedViewResolver;
 
 import com.nimbusds.jwt.JWTClaimsSet;
 
-import uk.gov.companieshouse.api.model.transaction.ProtectedData;
 import uk.gov.companieshouse.api.model.transaction.Transaction;
+import uk.gov.companieshouse.api.model.transaction.TransactionWithProtectedData;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 import uk.gov.companieshouse.logging.util.DataMap;
@@ -34,7 +34,6 @@ import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.service.transaction.TransactionsService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 import uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims;
-import uk.gov.companieshouse.api.model.transaction.TransactionWithProtectedData;
 
 @Controller
 @RequestMapping(CONFIRM_STATEMENTS_PATH)
@@ -148,10 +147,8 @@ public class ConfirmStatementsController {
             transaction.setPresenterStatements(new String[] { "verified-statement" });
             transactionsService.updateTransaction(transactionId, transaction);
 
-            ProtectedData protectedData = new ProtectedData();
-            protectedData.setFormType("ACSP01");
             TransactionWithProtectedData patchTransaction = new TransactionWithProtectedData();
-            patchTransaction.setProtectedData(protectedData);
+            patchTransaction.setFormType(TokenService.getStringClaim(claims, CLAIM_FORM_TYPE));
             transactionsService.patchTransaction(transactionId, patchTransaction);
         } catch (ServiceException e) {
             LOGGER.errorRequest(request, e);
