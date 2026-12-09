@@ -11,7 +11,7 @@ import uk.gov.companieshouse.api.presenters.model.PresenterDetails;
 import uk.gov.companieshouse.transactions.web.model.statement.Statement;
 import uk.gov.companieshouse.transactions.web.transformer.confirmstatements.ConfirmStatementsTransformer;
 
-public class ConfirmStatementsImplTests {
+class ConfirmStatementsTransformerImplTests {
     private ConfirmStatementsTransformer confirmStatementsTransformer;
 
     @BeforeEach

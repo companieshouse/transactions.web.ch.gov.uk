@@ -27,7 +27,7 @@ public class ConfirmStatementsTransformerImpl implements ConfirmStatementsTransf
 
     public List<Statement> getPresenterConfirmStatements(PresenterDetails presenterDetails) {
         List<String> statementIds = presenterDetails.getStatements();
-        ArrayList<Statement> statementList = new ArrayList<Statement>();
+        ArrayList<Statement> statementList = new ArrayList<>();
         for (String statementId : statementIds) {
             statementList.add(new Statement(statementId, statementsMap.get(statementId)));
         }
