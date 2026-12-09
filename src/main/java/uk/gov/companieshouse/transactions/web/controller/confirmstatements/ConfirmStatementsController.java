@@ -1,6 +1,7 @@
 package uk.gov.companieshouse.transactions.web.controller.confirmstatements;
 
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.RETURN_URL;
+import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.ROLE;
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.CONFIRM_STATEMENTS_PATH;
 
 import java.util.List;
@@ -33,8 +34,6 @@ import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.service.transaction.TransactionsService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 import uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims;
-
-
 
 @Controller
 @RequestMapping(CONFIRM_STATEMENTS_PATH)
@@ -85,6 +84,7 @@ public class ConfirmStatementsController {
         }
 
         String chsUserId = sessionService.getUserId();
+        String presRole = TokenService.getStringClaim(claims, ROLE);
         String formType = TokenService.getStringClaim(claims, CLAIM_FORM_TYPE);
 
         if (chsUserId == null || chsUserId.isBlank() || transactionId == null || transactionId.isBlank()) {
@@ -101,7 +101,7 @@ public class ConfirmStatementsController {
 
         List<Statement> confirmStatements;
         try {
-            confirmStatements = confirmStatementsService.getConfirmStatements(chsUserId);
+            confirmStatements = confirmStatementsService.getConfirmStatements(formType, presRole);
         } catch (ServiceException e) {
             LOGGER.errorRequest(request, e);
             return ERROR_PAGE;
@@ -144,7 +144,7 @@ public class ConfirmStatementsController {
 
         try {
             Transaction transaction = new Transaction();
-            transaction.setPresenterStatements(new String[] {"verified-statement"});
+            transaction.setPresenterStatements(new String[] { "verified-statement" });
             transactionsService.updateTransaction(transactionId, transaction);
 
             TransactionWithProtectedData patchTransaction = new TransactionWithProtectedData();
