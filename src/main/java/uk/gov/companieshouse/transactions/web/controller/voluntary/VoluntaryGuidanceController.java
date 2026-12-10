@@ -36,7 +36,7 @@ public class VoluntaryGuidanceController {
 
     private static final String ERROR_PAGE = "error";
 
-    private static final String GUIDANCE_PAGE = "guidance";
+    private static final String GUIDANCE_PAGE = "voluntaryGuidance";
 
     private static final String TOKEN_PARAM = "token";
 
