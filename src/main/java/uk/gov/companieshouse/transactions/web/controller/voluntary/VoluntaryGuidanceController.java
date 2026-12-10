@@ -69,7 +69,7 @@ public class VoluntaryGuidanceController {
             HttpServletRequest request,
             Model model) {
 
-        JWTClaimsSet claims = tokenService.verifyTransactionsWebToken(jwToken, transactionId);
+        JWTClaimsSet claims = tokenService.verifyChsToken(jwToken, transactionId);
 
         if (claims == null) {
             LOGGER.errorContext(xRequestId, "Voluntary guidance request received with an invalid token", null, null);
@@ -112,7 +112,7 @@ public class VoluntaryGuidanceController {
             return ERROR_PAGE;
         }
 
-        JWTClaimsSet claims = tokenService.verifyTransactionsWebToken(jwToken, transactionId);
+        JWTClaimsSet claims = tokenService.verifyChsToken(jwToken, transactionId);
 
         if (claims == null) {
             LOGGER.errorContext(xRequestId, "Voluntary guidance submission received with an invalid token", null, null);
