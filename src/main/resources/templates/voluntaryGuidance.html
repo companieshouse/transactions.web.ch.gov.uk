@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+</body>
+</html>
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/baseLayout}" lang="en">
+
+<head>
+    <title>Confirm Statement</title>
+</head>
+
+<body>
+<div id="guidance-main-content" layout:fragment="content">
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+
+            <form id="statement-confirm-form" th:action="@{${formAction}}" method="post">
+                <input type="hidden" name="token" th:value="${token}">
+                <div class="govuk-form-group">
+                    <fieldset class="govuk-fieldset">
+                        <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+                            <h1 class="govuk-fieldset__legend govuk-fieldset__legend--l">Voluntary Guidance</h1>
+                        </legend>
+                        <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+                            <div class="govuk-checkboxes__item">
+                                <input class="govuk-checkboxes__input" type="checkbox" name="volunteered"
+                                       id="volunteered" th:checked="${volunteered}" />
+                                <label class="govuk-label govuk-checkboxes__label" for="volunteered"
+                                       th:text="text">Do you want to volunteer presenters information?</label>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+                <button type="submit" class="govuk-button" id="guidance-continue"
+                        data-module="govuk-button">submit</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>

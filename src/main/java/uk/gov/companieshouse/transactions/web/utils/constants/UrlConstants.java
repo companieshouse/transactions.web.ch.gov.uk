@@ -10,6 +10,8 @@ public final class UrlConstants {
     @SuppressWarnings("java:S1075")
     public static final String CONFIRM_STATEMENTS_PATH = "/transaction/{transactionId}/presenter/confirmstatements";
 
+    public static final String VOLUNTARY_GUIDANCE_PATH = "/transaction/{transactionId}/presenter/guidance";
+
     private UrlConstants() {
     }
 }
