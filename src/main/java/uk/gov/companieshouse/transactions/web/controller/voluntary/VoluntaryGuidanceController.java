@@ -6,22 +6,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.view.UrlBasedViewResolver;
-import uk.gov.companieshouse.api.model.transaction.ProtectedData;
-import uk.gov.companieshouse.api.model.transaction.Transaction;
-import uk.gov.companieshouse.api.model.transaction.TransactionWithProtectedData;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 import uk.gov.companieshouse.logging.util.DataMap;
 import uk.gov.companieshouse.transactions.web.TransactionsWebApplication;
-import uk.gov.companieshouse.transactions.web.exception.ServiceException;
-import uk.gov.companieshouse.transactions.web.model.statement.Statement;
-import uk.gov.companieshouse.transactions.web.service.confirmstatements.ConfirmStatementsService;
 import uk.gov.companieshouse.transactions.web.service.token.TokenService;
-import uk.gov.companieshouse.transactions.web.service.transaction.TransactionsService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 import uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims;
-
-import java.util.List;
 
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.LANG;
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.RETURN_URL;
@@ -44,27 +35,19 @@ public class VoluntaryGuidanceController {
 
     private static final String TRANSACTION_ID_PLACEHOLDER = "{transactionId}";
 
-    private final ConfirmStatementsService confirmStatementsService;
-
     private final SessionService sessionService;
 
     private final TokenService tokenService;
 
-    private final TransactionsService transactionsService;
-
-    public VoluntaryGuidanceController(ConfirmStatementsService confirmStatementsService,
-                                       SessionService sessionService, TokenService tokenService,
-                                       TransactionsService transactionsService) {
-        this.confirmStatementsService = confirmStatementsService;
+    public VoluntaryGuidanceController(SessionService sessionService, TokenService tokenService) {
         this.sessionService = sessionService;
         this.tokenService = tokenService;
-        this.transactionsService = transactionsService;
     }
 
     @GetMapping
     public String getVoluntaryGuidance(
             @RequestHeader(value = "X_REQUEST_ID", required = false) String xRequestId,
-            @RequestParam(value = TOKEN_PARAM, required = true) String jwToken,
+            @RequestParam(value = TOKEN_PARAM) String jwToken,
             @PathVariable("transactionId") String transactionId,
             HttpServletRequest request,
             Model model) {
@@ -100,9 +83,9 @@ public class VoluntaryGuidanceController {
     @PostMapping
     public String postVoluntaryGuidance(
             @RequestHeader(value = "X_REQUEST_ID", required = false) String xRequestId,
-            @RequestParam(value = TOKEN_PARAM, required = true) String jwToken,
+            @RequestParam(value = TOKEN_PARAM) String jwToken,
             @PathVariable("transactionId") String transactionId,
-            @RequestParam(value = "volunteered", required = false) boolean volunteered,
+            @RequestParam(value = "volunteered", required = false) Boolean volunteered,
             HttpServletRequest request) {
 
         String chsUserId = sessionService.getUserId();
