@@ -12,7 +12,6 @@ import uk.gov.companieshouse.logging.util.DataMap;
 import uk.gov.companieshouse.transactions.web.TransactionsWebApplication;
 import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
-import uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims;
 
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.LANG;
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.RETURN_URL;
@@ -30,8 +29,6 @@ public class VoluntaryGuidanceController {
     private static final String GUIDANCE_PAGE = "voluntaryGuidance";
 
     private static final String TOKEN_PARAM = "token";
-
-    private static final String CLAIM_FORM_TYPE = TokenClaims.FORM_TYPE;
 
     private static final String TRANSACTION_ID_PLACEHOLDER = "{transactionId}";
 
@@ -60,23 +57,21 @@ public class VoluntaryGuidanceController {
         }
 
         String chsUserId = sessionService.getUserId();
-        String formType = TokenService.getStringClaim(claims, CLAIM_FORM_TYPE);
-
         if (chsUserId == null || chsUserId.isBlank() || transactionId == null || transactionId.isBlank()) {
             LOGGER.errorContext(xRequestId,
                     "Voluntary guidance received without a user id in the session or a transaction id", null, null);
             return ERROR_PAGE;
         }
 
-        DataMap confirmStatementsDataMap = new DataMap.Builder().chsUserId(chsUserId).transactionId(transactionId)
-                .build();
-        LOGGER.infoContext(xRequestId,
-                "Voluntary guidance request received for " + transactionId + " and form type " + formType,
-                confirmStatementsDataMap.getLogMap());
-
         model.addAttribute(TOKEN_PARAM, jwToken);
         model.addAttribute("formAction", VOLUNTARY_GUIDANCE_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId));
         model.addAttribute("volunteered", "false");
+
+        DataMap confirmStatementsDataMap = new DataMap.Builder().chsUserId(chsUserId).transactionId(transactionId)
+                .build();
+        LOGGER.infoContext(xRequestId,
+                "Voluntary guidance request received for " + transactionId,
+                confirmStatementsDataMap.getLogMap());
         return GUIDANCE_PAGE;
     }
 

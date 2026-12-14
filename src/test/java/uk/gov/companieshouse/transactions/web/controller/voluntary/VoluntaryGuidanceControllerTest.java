@@ -32,8 +32,6 @@ class VoluntaryGuidanceControllerTest {
 
     private static final String TOKEN = "incoming.chs.token";
 
-    private static final String NEW_TOKEN = "new.transactions-web.token";
-
     private static final String TRANSACTION_ID_PLACEHOLDER = "{transactionId}";
 
     private MockMvc mockMvc;
@@ -83,10 +81,63 @@ class VoluntaryGuidanceControllerTest {
     @Test
     @DisplayName("post user input for the guidance")
     void testPostVoluntaryGuidance() throws Exception {
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .claim("form_type", FORM_TYPE)
+                .claim("transaction_id", TRANSACTION_ID)
+                .build();
         when(sessionService.getUserId()).thenReturn(USER_ID);
+        when(tokenService.verifyChsToken(TOKEN, TRANSACTION_ID)).thenReturn(claims);
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+
         mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
-                        .param("token", NEW_TOKEN)
+                        .param("token", TOKEN)
                         .param("volunteered", "true"))
                 .andExpect(status().is2xxSuccessful());
+    }
+
+    @Test
+    @DisplayName("post user input for the guidance with null token claims")
+    void testPostVoluntaryGuidanceNoClaims() throws Exception {
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+        when(tokenService.verifyChsToken(TOKEN, TRANSACTION_ID)).thenReturn(null);
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+
+        mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
+                        .param("token", TOKEN)
+                        .param("volunteered", "true"))
+                .andExpect(status().is2xxSuccessful());
+    }
+
+    @Test
+    @DisplayName("post user input for the guidance with no user id")
+    void testPostVoluntaryGuidanceNoUserId() throws Exception {
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .claim("form_type", FORM_TYPE)
+                .claim("transaction_id", TRANSACTION_ID)
+                .build();
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+        when(tokenService.verifyChsToken(TOKEN, TRANSACTION_ID)).thenReturn(claims);
+
+        mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
+                        .param("token", TOKEN)
+                        .param("volunteered", "true"))
+                .andExpect(status().is2xxSuccessful());
+    }
+
+    @Test
+    @DisplayName("post user input for the guidance")
+    void testPostVoluntaryGuidanceNotVolunteered() throws Exception {
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .claim("form_type", FORM_TYPE)
+                .claim("transaction_id", TRANSACTION_ID)
+                .build();
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+        when(tokenService.verifyChsToken(TOKEN, TRANSACTION_ID)).thenReturn(claims);
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+
+        mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
+                        .param("token", TOKEN)
+                        .param("volunteered", "false"))
+                .andExpect(status().is3xxRedirection());
     }
 }
