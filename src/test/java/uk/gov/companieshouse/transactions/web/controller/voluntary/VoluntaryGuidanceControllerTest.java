@@ -111,12 +111,7 @@ class VoluntaryGuidanceControllerTest {
     @Test
     @DisplayName("post user input for the guidance with no user id")
     void testPostVoluntaryGuidanceNoUserId() throws Exception {
-        JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .claim("form_type", FORM_TYPE)
-                .claim("transaction_id", TRANSACTION_ID)
-                .build();
         when(sessionService.getUserId()).thenReturn(null);
-
         mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
                         .param("token", TOKEN)
                         .param("volunteered", "true"))
