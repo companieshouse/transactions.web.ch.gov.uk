@@ -104,7 +104,10 @@ public class VoluntaryGuidanceController {
         }
 
         if (volunteered) {
-            return CONFIRM_STATEMENTS_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId);
+            String lang = TokenService.getStringClaim(claims, LANG);
+            return CONFIRM_STATEMENTS_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId) +
+                    "?lang=" + lang +
+                    "&token=" + jwToken;
         } else {
             String redirectUrl = TokenService.getStringClaim(claims, RETURN_URL);
             String lang = TokenService.getStringClaim(claims, LANG);
