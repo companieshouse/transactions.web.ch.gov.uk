@@ -19,7 +19,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.ROLE;
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.VOLUNTARY_GUIDANCE_PATH;
 
 @ExtendWith(MockitoExtension.class)
@@ -55,7 +54,7 @@ public class VoluntaryGuidanceControllerTest {
 
     @Test
     @DisplayName("gets the voluntary guidance page")
-    public void testGetVoluntaryGuidance() throws Exception {
+    void testGetVoluntaryGuidance() throws Exception {
 
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .claim("form_type", FORM_TYPE)
@@ -76,14 +75,14 @@ public class VoluntaryGuidanceControllerTest {
 
     @Test
     @DisplayName("gets the voluntary guidance page without the token")
-    public void testGetVoluntaryGuidanceNoToken() throws Exception {
+    void testGetVoluntaryGuidanceNoToken() throws Exception {
         mockMvc.perform(get(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID).param("token", TOKEN))
                 .andExpect(status().isOk());
     }
 
     @Test
     @DisplayName("post user input for the guidance")
-    public void testPostVoluntaryGuidance() throws Exception {
+    void testPostVoluntaryGuidance() throws Exception {
         when(sessionService.getUserId()).thenReturn(USER_ID);
         mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
                         .param("token", NEW_TOKEN)

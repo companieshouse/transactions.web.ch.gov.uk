@@ -85,7 +85,7 @@ public class VoluntaryGuidanceController {
             @RequestHeader(value = "X_REQUEST_ID", required = false) String xRequestId,
             @RequestParam(value = TOKEN_PARAM) String jwToken,
             @PathVariable("transactionId") String transactionId,
-            @RequestParam(value = "volunteered", required = false) boolean volunteered,
+            @RequestParam(value = "volunteered", required = false) Boolean volunteered,
             HttpServletRequest request) {
 
         String chsUserId = sessionService.getUserId();
