@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.VOLUNTARY_GUIDANCE_PATH;
 
 @ExtendWith(MockitoExtension.class)
-public class VoluntaryGuidanceControllerTest {
+class VoluntaryGuidanceControllerTest {
 
     private static final String USER_ID = "1234";
 
