@@ -4,6 +4,7 @@ import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.ROLE;
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.CONFIRM_STATEMENTS_PATH;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,13 +24,14 @@ import com.nimbusds.jwt.JWTClaimsSet;
 
 import uk.gov.companieshouse.api.model.transaction.Transaction;
 import uk.gov.companieshouse.api.model.transaction.TransactionWithProtectedData;
+import uk.gov.companieshouse.api.presenters.model.PresenterDetails;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 import uk.gov.companieshouse.logging.util.DataMap;
 import uk.gov.companieshouse.transactions.web.TransactionsWebApplication;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
 import uk.gov.companieshouse.transactions.web.model.statement.Statement;
-import uk.gov.companieshouse.transactions.web.service.confirmstatements.ConfirmStatementsService;
+import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterApiService;
 import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.service.transaction.TransactionsService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
@@ -49,7 +51,7 @@ public class ConfirmStatementsController {
 
     private static final String TRANSACTION_ID_PLACEHOLDER = "{transactionId}";
 
-    private final ConfirmStatementsService confirmStatementsService;
+    private final PresenterApiService presenterApiService;
 
     private final SessionService sessionService;
 
@@ -60,10 +62,10 @@ public class ConfirmStatementsController {
     public ConfirmStatementsController(
             SessionService sessionService,
             TokenService tokenService,
-            ConfirmStatementsService confirmStatementsService,
+            PresenterApiService presenterApiService,
             TransactionsService transactionsService) {
         this.transactionsService = transactionsService;
-        this.confirmStatementsService = confirmStatementsService;
+        this.presenterApiService = presenterApiService;
         this.sessionService = sessionService;
         this.tokenService = tokenService;
     }
@@ -99,16 +101,28 @@ public class ConfirmStatementsController {
                 "Confirm statements request received for " + transactionId + " and form type " + formType,
                 confirmStatementsDataMap.getLogMap());
 
-        List<Statement> confirmStatements;
+        PresenterDetails presDetails;
         try {
-            confirmStatements = confirmStatementsService.getConfirmStatements(formType, presRole);
+            presDetails = presenterApiService.getPresenterDetails(xRequestId, formType, presRole);
         } catch (ServiceException e) {
-            LOGGER.errorRequest(request, e);
+            LOGGER.errorContext(xRequestId, "Confirm Statements request failed to fetch statements",
+                    e, confirmStatementsDataMap.getLogMap());
             return ERROR_PAGE;
         }
 
+        StringBuilder presName = new StringBuilder();
+        presDetails.getIndividual().getName().getForenames().forEach(forename -> {
+            presName.append(forename);
+            presName.append(" ");
+        });
+        presName.append(presDetails.getIndividual().getName().getSurname());
+        ArrayList<Statement> confirmStatements = new ArrayList<>();
+        presDetails.getStatements()
+                .forEach(statementId -> confirmStatements.add(new Statement(statementId, statementId)));
+
         model.addAttribute(TOKEN_PARAM, jwToken);
         model.addAttribute("statements", confirmStatements);
+        model.addAttribute("presName", presName.toString());
         model.addAttribute("formAction", CONFIRM_STATEMENTS_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId));
         return getTemplateName();
     }

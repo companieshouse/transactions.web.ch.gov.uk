@@ -7,6 +7,7 @@ import uk.gov.companieshouse.logging.LoggerFactory;
 import uk.gov.companieshouse.logging.util.DataMap;
 import uk.gov.companieshouse.api.error.ApiErrorResponseException;
 import uk.gov.companieshouse.api.handler.exception.URIValidationException;
+import uk.gov.companieshouse.api.presenters.model.PresenterDetails;
 import uk.gov.companieshouse.api.presenters.model.PresenterTypes;
 import uk.gov.companieshouse.transactions.web.TransactionsWebApplication;
 import uk.gov.companieshouse.transactions.web.api.ApiClientService;
@@ -56,6 +57,25 @@ public class PresenterApiServiceImpl implements PresenterApiService {
         } catch (URIValidationException e) {
             LOG.errorContext(xRequestId, "Invalid URI for presenter types resource", e, dataMap.getLogMap());
             throw new ServiceException("Invalid URI for presenter types resource", e);
+        }
+    }
+
+    public PresenterDetails getPresenterDetails(String xRequestId, String formType, String presenterType)
+            throws ServiceException {
+        DataMap dataMap = new DataMap.Builder().build();
+        try {
+            return apiClientService.getInternalApiClient()
+                    .privatePresentersResourceHandler().getPresenterDetails(formType, presenterType).execute()
+                    .getData();
+        } catch (ApiErrorResponseException e) {
+            LOG.errorContext(xRequestId, "Error retrieving presenter details for confirm statements", e,
+                    dataMap.getLogMap());
+            throw new ServiceException("Error fetch presenter details", e);
+        } catch (URIValidationException e) {
+            LOG.errorContext(xRequestId,
+                    "Invalid URI for presenter types resources for confirm statements", e,
+                    dataMap.getLogMap());
+            throw new ServiceException("Invalid uri for presenter details", e);
         }
     }
 }
