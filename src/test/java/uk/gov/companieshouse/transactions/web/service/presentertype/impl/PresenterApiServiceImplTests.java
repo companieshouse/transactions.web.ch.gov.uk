@@ -16,8 +16,10 @@ import uk.gov.companieshouse.api.InternalApiClient;
 import uk.gov.companieshouse.api.error.ApiErrorResponseException;
 import uk.gov.companieshouse.api.handler.exception.URIValidationException;
 import uk.gov.companieshouse.api.handler.presenters.PrivatePresentersResourceHandler;
+import uk.gov.companieshouse.api.handler.presenters.request.PrivatePresenterDetailsGet;
 import uk.gov.companieshouse.api.handler.presenters.request.PrivatePresenterTypesGet;
 import uk.gov.companieshouse.api.model.ApiResponse;
+import uk.gov.companieshouse.api.presenters.model.PresenterDetails;
 import uk.gov.companieshouse.api.presenters.model.PresenterTypes;
 import uk.gov.companieshouse.transactions.web.api.ApiClientService;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
@@ -42,7 +44,13 @@ class PresenterApiServiceImplTests {
     private PrivatePresenterTypesGet presenterTypesGet;
 
     @Mock
-    private ApiResponse<PresenterTypes> apiResponse;
+    private PrivatePresenterDetailsGet presenterDetailsGet;
+
+    @Mock
+    private ApiResponse<PresenterTypes> presTypesApiResponse;
+
+    @Mock
+    private ApiResponse<PresenterDetails> presDetailsApiResponse;
 
     @InjectMocks
     private PresenterApiServiceImpl service;
@@ -51,15 +59,15 @@ class PresenterApiServiceImplTests {
     void setUp() {
         when(apiClientService.getInternalApiClient()).thenReturn(internalApiClient);
         when(internalApiClient.privatePresentersResourceHandler()).thenReturn(presentersResourceHandler);
-        when(presentersResourceHandler.getPresenterTypes(FORM_TYPE)).thenReturn(presenterTypesGet);
     }
 
     @Test
     @DisplayName("Presenter types from the API are returned")
     void getPresenterTypes() throws Exception {
+        when(presentersResourceHandler.getPresenterTypes(FORM_TYPE)).thenReturn(presenterTypesGet);
         PresenterTypes presenterTypes = new PresenterTypes(List.of("officer-employee", "ascp"));
-        when(presenterTypesGet.execute()).thenReturn(apiResponse);
-        when(apiResponse.getData()).thenReturn(presenterTypes);
+        when(presenterTypesGet.execute()).thenReturn(presTypesApiResponse);
+        when(presTypesApiResponse.getData()).thenReturn(presenterTypes);
 
         assertSame(presenterTypes, service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
@@ -67,8 +75,9 @@ class PresenterApiServiceImplTests {
     @Test
     @DisplayName("A ServiceException is thrown when the API returns no data")
     void getPresenterTypesNoData() throws Exception {
-        when(presenterTypesGet.execute()).thenReturn(apiResponse);
-        when(apiResponse.getData()).thenReturn(null);
+        when(presentersResourceHandler.getPresenterTypes(FORM_TYPE)).thenReturn(presenterTypesGet);
+        when(presenterTypesGet.execute()).thenReturn(presTypesApiResponse);
+        when(presTypesApiResponse.getData()).thenReturn(null);
 
         assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
@@ -76,8 +85,9 @@ class PresenterApiServiceImplTests {
     @Test
     @DisplayName("A ServiceException is thrown when the API returns a null list of types")
     void getPresenterTypesNullTypes() throws Exception {
-        when(presenterTypesGet.execute()).thenReturn(apiResponse);
-        when(apiResponse.getData()).thenReturn(new PresenterTypes(null));
+        when(presentersResourceHandler.getPresenterTypes(FORM_TYPE)).thenReturn(presenterTypesGet);
+        when(presenterTypesGet.execute()).thenReturn(presTypesApiResponse);
+        when(presTypesApiResponse.getData()).thenReturn(new PresenterTypes(null));
 
         assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
     }
@@ -85,6 +95,7 @@ class PresenterApiServiceImplTests {
     @Test
     @DisplayName("A ServiceException is thrown when the API call fails")
     void getPresenterTypesApiError() throws Exception {
+        when(presentersResourceHandler.getPresenterTypes(FORM_TYPE)).thenReturn(presenterTypesGet);
         when(presenterTypesGet.execute()).thenThrow(ApiErrorResponseException.class);
 
         assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
@@ -93,8 +104,40 @@ class PresenterApiServiceImplTests {
     @Test
     @DisplayName("A ServiceException is thrown when the URI is invalid")
     void getPresenterTypesInvalidUri() throws Exception {
+        when(presentersResourceHandler.getPresenterTypes(FORM_TYPE)).thenReturn(presenterTypesGet);
         when(presenterTypesGet.execute()).thenThrow(URIValidationException.class);
 
         assertThrows(ServiceException.class, () -> service.getPresenterTypes(USER_ID, FORM_TYPE, X_REQUEST_ID));
+    }
+
+    @Test
+    @DisplayName("Presenter details from the API are returned")
+    void getPresenterDetails() throws Exception {
+        when(presentersResourceHandler.getPresenterDetails(USER_ID, FORM_TYPE)).thenReturn(presenterDetailsGet);
+
+        PresenterDetails presenterDetails = new PresenterDetails(List.of("statement-1"));
+        when(presenterDetailsGet.execute()).thenReturn(presDetailsApiResponse);
+        when(presDetailsApiResponse.getData()).thenReturn(presenterDetails);
+
+        assertSame(presenterDetails, service.getPresenterDetails(X_REQUEST_ID, USER_ID, FORM_TYPE));
+    }
+
+    @Test
+    @DisplayName("Presenter details get throws a ServiceException when the API call fails")
+    void getPresenterDetailsApiError() throws Exception {
+        when(presentersResourceHandler.getPresenterDetails(USER_ID, FORM_TYPE)).thenReturn(presenterDetailsGet);
+
+        when(presenterDetailsGet.execute()).thenThrow(ApiErrorResponseException.class);
+
+        assertThrows(ServiceException.class, () -> service.getPresenterDetails(X_REQUEST_ID, USER_ID, FORM_TYPE));
+    }
+
+    @Test
+    @DisplayName("Presenter Details Get throws a ServiceException when the URI is invalid")
+    void getPresenterDetailsInvalidURI() throws Exception {
+        when(presentersResourceHandler.getPresenterDetails(USER_ID, FORM_TYPE)).thenReturn(presenterDetailsGet);
+
+        when(presenterDetailsGet.execute()).thenThrow(URIValidationException.class);
+        assertThrows(ServiceException.class, () -> service.getPresenterDetails(X_REQUEST_ID, USER_ID, FORM_TYPE));
     }
 }
