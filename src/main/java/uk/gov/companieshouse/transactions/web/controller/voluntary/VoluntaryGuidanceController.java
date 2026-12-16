@@ -100,7 +100,9 @@ public class VoluntaryGuidanceController {
 
         if (volunteered) {
             String lang = TokenService.getStringClaim(claims, LANG);
-            return "whatIsYourRole.html";
+            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + WHAT_IS_YOUR_ROLE_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId) +
+                    "?lang=" + lang +
+                    "&token=" + jwToken;
         } else {
             String redirectUrl = TokenService.getStringClaim(claims, RETURN_URL);
             String lang = TokenService.getStringClaim(claims, LANG);
