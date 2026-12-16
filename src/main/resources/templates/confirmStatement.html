@@ -19,13 +19,15 @@
             <fieldset class="govuk-fieldset">
               <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
                 <h1 class="govuk-fieldset__legend govuk-fieldset__legend--l">Confirm Statements</h1>
+                <h3 class="govuk-fieldset__legend govuk-fieldset__legend--m" th:text="${presName}">The presenter's
+                  Username</h3>
               </legend>
               <div class="govuk-checkboxes" data-module="govuk-checkboxes">
                 <div class="govuk-checkboxes__item" th:each="statement, stat : ${statements}">
                   <input class="govuk-checkboxes__input" type="checkbox" name="selectedStatements"
                     th:id="${'statement-' + stat.index}" th:value="${statement.id}" />
                   <label class="govuk-label govuk-checkboxes__label" th:for="${'statement-' + stat.index}"
-                    th:text="${statement.statementText}">Statement</label>
+                    th:text="${statement.statementText}"></label>
                 </div>
               </div>
             </fieldset>
