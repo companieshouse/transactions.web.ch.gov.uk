@@ -92,7 +92,7 @@ class VoluntaryGuidanceControllerTest {
         mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
                         .param("token", TOKEN)
                         .param("volunteered", "true"))
-                .andExpect(status().is2xxSuccessful());
+                .andExpect(status().is3xxRedirection());
     }
 
     @Test
