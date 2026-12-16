@@ -15,8 +15,8 @@ import uk.gov.companieshouse.transactions.web.session.SessionService;
 
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.LANG;
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.RETURN_URL;
-import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.CONFIRM_STATEMENTS_PATH;
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.VOLUNTARY_GUIDANCE_PATH;
+import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.WHAT_IS_YOUR_ROLE_PATH;
 
 @Controller
 @RequestMapping(VOLUNTARY_GUIDANCE_PATH)
@@ -100,7 +100,7 @@ public class VoluntaryGuidanceController {
 
         if (volunteered) {
             String lang = TokenService.getStringClaim(claims, LANG);
-            return CONFIRM_STATEMENTS_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId) +
+            return WHAT_IS_YOUR_ROLE_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId) +
                     "?lang=" + lang +
                     "&token=" + jwToken;
         } else {
