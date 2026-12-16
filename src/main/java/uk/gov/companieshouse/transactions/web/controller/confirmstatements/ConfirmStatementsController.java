@@ -33,7 +33,7 @@ import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.service.transaction.TransactionsService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 import uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims;
-
+import uk.gov.companieshouse.api.model.transaction.TransactionWithProtectedData;
 
 
 @Controller
@@ -143,10 +143,16 @@ public class ConfirmStatementsController {
         }
 
         try {
+            String[] presenterStatements = confirmStatementsService.getConfirmStatements(chsUserId).stream()
+                    .map(Statement::getId)
+                    .toArray(String[]::new);
+
             Transaction transaction = new Transaction();
-            transaction.setPresenterStatements(new String[] {"verified-statement"});
+            transaction.setPresenterStatements(presenterStatements);
             transactionsService.updateTransaction(transactionId, transaction);
 
+            ProtectedData protectedData = new ProtectedData();
+            protectedData.setFormType("ACSP01-Sole");
             TransactionWithProtectedData patchTransaction = new TransactionWithProtectedData();
             patchTransaction.setFormType(TokenService.getStringClaim(claims, CLAIM_FORM_TYPE));
             transactionsService.patchTransaction(transactionId, patchTransaction);

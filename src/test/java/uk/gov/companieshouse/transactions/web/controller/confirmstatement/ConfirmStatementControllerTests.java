@@ -2,6 +2,7 @@ package uk.gov.companieshouse.transactions.web.controller.confirmstatement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -16,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims.RETURN_URL;
 import static uk.gov.companieshouse.transactions.web.utils.constants.UrlConstants.CONFIRM_STATEMENTS_PATH;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -113,12 +115,17 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementAfterFormSubmit() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
+        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(List.of(
+                new Statement("statement1", "one"), new Statement("statement2", "two"), new Statement("statement3", "three")));
 
         mockMvc.perform(post(CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN)
                 .param("selectedStatements", "statement1", "statement2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:return-url?lang=en&token=transactions-web.token"));
 
+        verify(transactionsService).updateTransaction(eq(TRANSACTION_ID), argThat(
+                t -> Arrays.equals(t.getPresenterStatements(), new String[] {"statement1", "statement2", "statement3"})));
+        verify(transactionsService).patchTransaction(eq(TRANSACTION_ID), any(TransactionWithProtectedData.class));
         verify(transactionsService).updateTransaction(eq(TRANSACTION_ID), any(Transaction.class));
         ArgumentCaptor<TransactionWithProtectedData> patch = ArgumentCaptor.forClass(TransactionWithProtectedData.class);
         verify(transactionsService).patchTransaction(eq(TRANSACTION_ID), patch.capture());
@@ -130,6 +137,8 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementUpdateError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
+        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(List.of(
+                new Statement("statement1", "one"), new Statement("statement2", "two"), new Statement("statement3", "three")));
         doThrow(new ServiceException("some error")).when(transactionsService)
                 .updateTransaction(eq(TRANSACTION_ID), any(Transaction.class));
 
@@ -157,6 +166,8 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementPatchError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
+        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(List.of(
+                new Statement("statement1", "one"), new Statement("statement2", "two"), new Statement("statement3", "three")));
         doThrow(new ServiceException("some error")).when(transactionsService)
                 .patchTransaction(eq(TRANSACTION_ID), any(TransactionWithProtectedData.class));
 
