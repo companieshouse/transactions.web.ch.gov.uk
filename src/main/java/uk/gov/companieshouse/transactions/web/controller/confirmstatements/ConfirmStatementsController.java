@@ -37,9 +37,6 @@ import uk.gov.companieshouse.transactions.web.service.transaction.TransactionsSe
 import uk.gov.companieshouse.transactions.web.session.SessionService;
 import uk.gov.companieshouse.transactions.web.utils.constants.TokenClaims;
 
-import uk.gov.companieshouse.api.model.transaction.TransactionWithProtectedData;
-
-
 @Controller
 @RequestMapping(CONFIRM_STATEMENTS_PATH)
 public class ConfirmStatementsController {
@@ -160,16 +157,14 @@ public class ConfirmStatementsController {
         }
 
         try {
-            String[] presenterStatements = confirmStatementsService.getConfirmStatements(chsUserId).stream()
-                    .map(Statement::getId)
-                    .toArray(String[]::new);
+            PresenterDetails presDetails = presenterApiService.getPresenterDetails(xRequestId,
+                    TokenService.getStringClaim(claims, CLAIM_FORM_TYPE), TokenService.getStringClaim(claims, ROLE));
+            String[] presenterStatements = presDetails.getStatements().toArray(String[]::new);
 
             Transaction transaction = new Transaction();
             transaction.setPresenterStatements(presenterStatements);
             transactionsService.updateTransaction(transactionId, transaction);
 
-            ProtectedData protectedData = new ProtectedData();
-            protectedData.setFormType("ACSP01-Sole");
             TransactionWithProtectedData patchTransaction = new TransactionWithProtectedData();
             patchTransaction.setFormType(TokenService.getStringClaim(claims, CLAIM_FORM_TYPE));
             transactionsService.patchTransaction(transactionId, patchTransaction);

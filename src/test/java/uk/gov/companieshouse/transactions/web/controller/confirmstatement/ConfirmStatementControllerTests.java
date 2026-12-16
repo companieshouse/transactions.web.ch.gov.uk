@@ -132,8 +132,7 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementAfterFormSubmit() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(List.of(
-                new Statement("statement1", "one"), new Statement("statement2", "two"), new Statement("statement3", "three")));
+        givenPresenterStatements();
 
         mockMvc.perform(post(CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN)
                 .header("X_REQUEST_ID", DUMMY_REQUEST_ID)
@@ -156,8 +155,7 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementUpdateError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(List.of(
-                new Statement("statement1", "one"), new Statement("statement2", "two"), new Statement("statement3", "three")));
+        givenPresenterStatements();
         doThrow(new ServiceException("some error")).when(transactionsService)
                 .updateTransaction(eq(TRANSACTION_ID), any(Transaction.class));
 
@@ -185,8 +183,7 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementPatchError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(List.of(
-                new Statement("statement1", "one"), new Statement("statement2", "two"), new Statement("statement3", "three")));
+        givenPresenterStatements();
         doThrow(new ServiceException("some error")).when(transactionsService)
                 .patchTransaction(eq(TRANSACTION_ID), any(TransactionWithProtectedData.class));
 
@@ -279,5 +276,10 @@ class ConfirmStatementControllerTests {
 
     private void givenSessionUserId(String userId) {
         when(sessionService.getUserId()).thenReturn(userId);
+    }
+
+    private void givenPresenterStatements() throws ServiceException {
+        when(apiPresenterService.getPresenterDetails(any(), eq(FORM_TYPE), eq(ROLE)))
+                .thenReturn(new PresenterDetails(List.of("statement1", "statement2", "statement3")));
     }
 }
