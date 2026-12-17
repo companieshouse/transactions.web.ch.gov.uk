@@ -157,8 +157,12 @@ public class ConfirmStatementsController {
         }
 
         try {
+            PresenterDetails presDetails = presenterApiService.getPresenterDetails(xRequestId,
+                    TokenService.getStringClaim(claims, CLAIM_FORM_TYPE), TokenService.getStringClaim(claims, ROLE));
+            String[] presenterStatements = presDetails.getStatements().toArray(String[]::new);
+
             Transaction transaction = new Transaction();
-            transaction.setPresenterStatements(new String[] { "verified-statement" });
+            transaction.setPresenterStatements(presenterStatements);
             transactionsService.updateTransaction(transactionId, transaction);
 
             TransactionWithProtectedData patchTransaction = new TransactionWithProtectedData();
