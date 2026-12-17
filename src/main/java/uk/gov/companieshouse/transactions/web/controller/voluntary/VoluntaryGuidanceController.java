@@ -66,6 +66,7 @@ public class VoluntaryGuidanceController {
         model.addAttribute(TOKEN_PARAM, jwToken);
         model.addAttribute("formAction", VOLUNTARY_GUIDANCE_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId));
         model.addAttribute("volunteered", "false");
+        model.addAttribute("backLink", TokenService.getStringClaim(claims, "back_url"));
 
         DataMap confirmStatementsDataMap = new DataMap.Builder().chsUserId(chsUserId).transactionId(transactionId)
                 .build();
