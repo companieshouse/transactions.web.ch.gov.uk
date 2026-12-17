@@ -110,6 +110,7 @@ public class ConfirmStatementsController {
         model.addAttribute(TOKEN_PARAM, jwToken);
         model.addAttribute("statements", confirmStatements);
         model.addAttribute("formAction", CONFIRM_STATEMENTS_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId));
+        model.addAttribute("backLink", TokenService.getStringClaim(claims, "back_url"));
         return getTemplateName();
     }
 
