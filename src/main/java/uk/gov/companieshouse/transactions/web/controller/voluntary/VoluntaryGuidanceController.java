@@ -99,18 +99,30 @@ public class VoluntaryGuidanceController {
             return ERROR_PAGE;
         }
 
+        String redirectUrl;
         if (volunteered) {
-            String lang = TokenService.getStringClaim(claims, LANG);
-            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + WHAT_IS_YOUR_ROLE_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId) +
-                    "?lang=" + lang +
-                    "&token=" + jwToken;
+            redirectUrl = WHAT_IS_YOUR_ROLE_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId);
         } else {
-            String redirectUrl = TokenService.getStringClaim(claims, RETURN_URL);
-            String lang = TokenService.getStringClaim(claims, LANG);
-            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + redirectUrl +
-                    "?lang=" + lang +
-                    "&token=" + jwToken;
+            redirectUrl = TokenService.getStringClaim(claims, RETURN_URL);
         }
+
+        String lang = TokenService.getStringClaim(claims, LANG);
+        return UrlBasedViewResolver.REDIRECT_URL_PREFIX + redirectUrl +
+                "?lang=" + lang +
+                "&token=" + jwToken;
+
+//        if (volunteered) {
+//            String lang = TokenService.getStringClaim(claims, LANG);
+//            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + WHAT_IS_YOUR_ROLE_PATH.replace(TRANSACTION_ID_PLACEHOLDER, transactionId) +
+//                    "?lang=" + lang +
+//                    "&token=" + jwToken;
+//        } else {
+//            String redirectUrl = TokenService.getStringClaim(claims, RETURN_URL);
+//            String lang = TokenService.getStringClaim(claims, LANG);
+//            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + redirectUrl +
+//                    "?lang=" + lang +
+//                    "&token=" + jwToken;
+//        }
     }
 
 }
