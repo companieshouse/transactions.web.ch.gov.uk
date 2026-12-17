@@ -1,5 +1,6 @@
 package uk.gov.companieshouse.transactions.web.controller.confirmstatement;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -33,10 +34,12 @@ import com.nimbusds.jwt.JWTClaimsSet;
 
 import uk.gov.companieshouse.api.model.transaction.Transaction;
 import uk.gov.companieshouse.api.model.transaction.TransactionWithProtectedData;
+import uk.gov.companieshouse.api.presenters.model.Individual;
+import uk.gov.companieshouse.api.presenters.model.PersonName;
+import uk.gov.companieshouse.api.presenters.model.PresenterDetails;
 import uk.gov.companieshouse.transactions.web.controller.confirmstatements.ConfirmStatementsController;
 import uk.gov.companieshouse.transactions.web.exception.ServiceException;
-import uk.gov.companieshouse.transactions.web.model.statement.Statement;
-import uk.gov.companieshouse.transactions.web.service.confirmstatements.ConfirmStatementsService;
+import uk.gov.companieshouse.transactions.web.service.presentertype.PresenterApiService;
 import uk.gov.companieshouse.transactions.web.service.transaction.TransactionsService;
 import uk.gov.companieshouse.transactions.web.service.token.TokenService;
 import uk.gov.companieshouse.transactions.web.session.SessionService;
@@ -44,9 +47,13 @@ import uk.gov.companieshouse.transactions.web.session.SessionService;
 @ExtendWith(MockitoExtension.class)
 class ConfirmStatementControllerTests {
 
+    private static final String DUMMY_REQUEST_ID = "req1";
+
     private static final String USER_ID = "0010";
 
     private static final String FORM_TYPE = "AA01";
+
+    private static final String ROLE = "id";
 
     private static final String TRANSACTION_ID = "123456-654321-123456";
 
@@ -55,7 +62,7 @@ class ConfirmStatementControllerTests {
     private MockMvc mockMvc;
 
     @Mock
-    private ConfirmStatementsService confirmStatementsService;
+    private PresenterApiService apiPresenterService;
 
     @Mock
     private SessionService sessionService;
@@ -77,16 +84,21 @@ class ConfirmStatementControllerTests {
     @Test
     @DisplayName("GET returns the page with a list of statements from the last page")
     void getConfirmStatement() throws Exception {
-        List<Statement> mockedStatements = List.of(new Statement("id", "statementText"));
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(mockedStatements);
+        List<String> mockedStatements = List.of("statement-id");
+        PresenterDetails mockPresDetails = new PresenterDetails(mockedStatements);
+        mockPresDetails.setIndividual(new Individual(null, new PersonName(List.of("Steve"), "Bloggs"), null,
+                null));
+        when(apiPresenterService.getPresenterDetails(DUMMY_REQUEST_ID, FORM_TYPE, ROLE)).thenReturn(mockPresDetails);
         givenValidToken();
         givenSessionUserId(USER_ID);
 
         mockMvc.perform(get(
                 CONFIRM_STATEMENTS_PATH,
-                TRANSACTION_ID).param("token", TOKEN))
-                .andExpect(status().isOk()).andExpect(view().name("confirmStatement"))
+                TRANSACTION_ID).param("token", TOKEN).header("X_REQUEST_ID", DUMMY_REQUEST_ID))
+                .andExpect(status().isOk())
+                .andExpect(view().name("confirmStatement"))
                 .andExpect(model().attribute("token", TOKEN))
+                .andExpect(model().attribute("presName", "Steve Bloggs"))
                 .andExpect(model().attribute("formAction",
                         CONFIRM_STATEMENTS_PATH.replace("{transactionId}", TRANSACTION_ID)))
                 .andExpect(model().attribute("templateName", "confirmStatement"));
@@ -97,13 +109,19 @@ class ConfirmStatementControllerTests {
     @Test
     @DisplayName("GET displays the confirmation page even if selected statements are sent")
     void getConfirmStatementWithSelectedStatements() throws Exception {
-        List<Statement> mockedStatements = List.of(new Statement("id", "statementText"));
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenReturn(mockedStatements);
+        List<String> mockedStatements = List.of("statement-id");
+        PresenterDetails mockPresDetails = new PresenterDetails(mockedStatements);
+        mockPresDetails.setIndividual(new Individual(null, new PersonName(List.of("Steve"), "Bloggs"), null,
+                null));
+        when(apiPresenterService.getPresenterDetails(DUMMY_REQUEST_ID, FORM_TYPE, ROLE)).thenReturn(mockPresDetails);
         givenValidToken();
         givenSessionUserId(USER_ID);
 
-        mockMvc.perform(get(CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN)
-                .param("selectedStatements", "statement1", "statement2"))
+        mockMvc.perform(
+                get(CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN)
+                        .header("X_REQUEST_ID", DUMMY_REQUEST_ID)
+                        .param("selectedStatements", "statement1", "statement2"))
+                .andExpect(model().attribute("presName", "Steve Bloggs"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("confirmStatement"));
     }
@@ -113,14 +131,20 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementAfterFormSubmit() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
+        givenPresenterStatements("statement1", "statement2");
 
         mockMvc.perform(post(CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN)
+                .header("X_REQUEST_ID", DUMMY_REQUEST_ID)
                 .param("selectedStatements", "statement1", "statement2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:return-url?lang=en&token=transactions-web.token"));
 
-        verify(transactionsService).updateTransaction(eq(TRANSACTION_ID), any(Transaction.class));
-        ArgumentCaptor<TransactionWithProtectedData> patch = ArgumentCaptor.forClass(TransactionWithProtectedData.class);
+        ArgumentCaptor<Transaction> transaction = ArgumentCaptor.forClass(Transaction.class);
+        verify(transactionsService).updateTransaction(eq(TRANSACTION_ID), transaction.capture());
+        assertArrayEquals(new String[] { "statement1", "statement2" },
+                transaction.getValue().getPresenterStatements());
+        ArgumentCaptor<TransactionWithProtectedData> patch = ArgumentCaptor
+                .forClass(TransactionWithProtectedData.class);
         verify(transactionsService).patchTransaction(eq(TRANSACTION_ID), patch.capture());
         assertEquals(FORM_TYPE, patch.getValue().getFormType());
     }
@@ -130,6 +154,7 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementUpdateError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
+        givenPresenterStatements("statement1");
         doThrow(new ServiceException("some error")).when(transactionsService)
                 .updateTransaction(eq(TRANSACTION_ID), any(Transaction.class));
 
@@ -157,6 +182,7 @@ class ConfirmStatementControllerTests {
     void postConfirmStatementPatchError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
+        givenPresenterStatements("statement1");
         doThrow(new ServiceException("some error")).when(transactionsService)
                 .patchTransaction(eq(TRANSACTION_ID), any(TransactionWithProtectedData.class));
 
@@ -196,9 +222,10 @@ class ConfirmStatementControllerTests {
     void getConfirmStatementError() throws Exception {
         givenValidToken();
         givenSessionUserId(USER_ID);
-        when(confirmStatementsService.getConfirmStatements(USER_ID)).thenThrow(new ServiceException("some error"));
+        when(apiPresenterService.getPresenterDetails(DUMMY_REQUEST_ID, FORM_TYPE,
+                ROLE)).thenThrow(new ServiceException("some error"));
         mockMvc.perform(get(
-                CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN))
+                CONFIRM_STATEMENTS_PATH, TRANSACTION_ID).param("token", TOKEN).header("X_REQUEST_ID", DUMMY_REQUEST_ID))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
     }
@@ -220,7 +247,7 @@ class ConfirmStatementControllerTests {
                 CONFIRM_STATEMENTS_PATH,
                 TRANSACTION_ID).param("token", TOKEN)).andExpect(status().isOk()).andExpect(view().name("error"));
 
-        verifyNoInteractions(confirmStatementsService);
+        verifyNoInteractions(apiPresenterService);
     }
 
     @Test
@@ -232,7 +259,7 @@ class ConfirmStatementControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
 
-        verifyNoInteractions(confirmStatementsService);
+        verifyNoInteractions(apiPresenterService);
     }
 
     private void givenValidToken() {
@@ -244,6 +271,11 @@ class ConfirmStatementControllerTests {
                 .claim(RETURN_URL, "return-url")
                 .build();
         when(tokenService.verifyTransactionsWebToken(TOKEN, TRANSACTION_ID)).thenReturn(claims);
+    }
+
+    private void givenPresenterStatements(String... statements) throws ServiceException {
+        when(apiPresenterService.getPresenterDetails(any(), eq(FORM_TYPE), eq(ROLE)))
+                .thenReturn(new PresenterDetails(List.of(statements)));
     }
 
     private void givenSessionUserId(String userId) {
