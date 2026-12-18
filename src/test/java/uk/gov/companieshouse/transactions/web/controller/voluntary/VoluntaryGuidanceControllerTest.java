@@ -134,4 +134,20 @@ class VoluntaryGuidanceControllerTest {
                         .param("volunteered", "false"))
                 .andExpect(status().is3xxRedirection());
     }
+
+    @Test
+    @DisplayName("post user input for the guidance")
+    void testPostVoluntaryGuidanceNoVolunteered() throws Exception {
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .claim("form_type", FORM_TYPE)
+                .claim("transaction_id", TRANSACTION_ID)
+                .build();
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+        when(tokenService.verifyChsToken(TOKEN, TRANSACTION_ID)).thenReturn(claims);
+        when(sessionService.getUserId()).thenReturn(USER_ID);
+
+        mockMvc.perform(post(VOLUNTARY_GUIDANCE_PATH, TRANSACTION_ID)
+                        .param("token", TOKEN))
+                .andExpect(status().is3xxRedirection());
+    }
 }
